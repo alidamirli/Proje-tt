@@ -18,6 +18,8 @@ aside{width:360px;max-width:96vw;background:#101a2dee;border:1px solid #253653;b
 #gifts span{grid-column:1/3;max-width:100%;font-size:2.5cqw}
 footer{bottom:1.7cqw}
 #keys button:last-child{grid-column:1/3}
+body.show{width:100vw;height:100vh;overflow:hidden;margin:0;padding:0}
+body.show main{flex:none;width:min(100vw,56.25vh);height:min(100vh,177.777778vw)}
 </style>
 <main>
 <canvas width="1080" height="1920"></canvas>
@@ -49,11 +51,14 @@ function icon(i){
  return '<strong style="background-image:var(--sheet'+file+');background-position:'+((x-100)*100/1090)+'% '+((y-100)*100/([996,1006,1028,1011][file]-200))+'%"></strong>'
 }
 const flags=codes.map(code=>{let im=new Image;im.src={"ar":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABkBAMAAADzmCa8AAAAMFBMVEX///90rN/R4/TWnkfetXjhwJTYqWPozqzAeRb7+fj06+Px49PLiyj2tA3emhHuqgxjkH10AAABxElEQVRYw+3XsUsCcRQHcBcTa+pf6F840fIcAj2vTMRBTuwkAk2zHAJPIo0WG27Q86C64FyC8uJqCY4rovFUGqS55XRpuCFxdTnLsT/gRRDv+wd84PF7vPd+jkXgOBBEEEEEEUQQQQQRRPAnuAQcxz+JeOk6qLgBQVZxbm7rcF7qUdLZlX0nWMG0dEux+4U8UNHuiPREZ5lEZeVGhBGv70ifp1hSqn4YLymToVwvEPZoKgUCOmktna71DR+pHEF4588KbfCzRBmfnAIAFwg2sybYQ6vWeco9AIBXrRjRt01zUGc8qgoAlgg6KgxHA9syktwOADh/Hww0J8Jnc8L3NiAepZwIBxpTwRq/e7NUEgbMNMyhbb4bMKCoB/tNc/plTjKelysAkMmXi4I5HZtWp0zkAUBZDu5Yo6E94I2P53mIxs5VY7tvs8Y+JXQCorGd6gnVeeX5eoAjW+sQfXNBasfF/nK3S26tgkybUIsMZ41iLqSpZaAB2/b7vMGSdgc0YN2R6zaVZbhDsBUgcpKmJyoFDmwzxx/P2mxh7wJuMW/OteN7gIveId66Do4gT5E/DfjBib8ABBFEEEEEEUQQQQR/E/wGy0wUk4S9/xcAAAAASUVORK5CYII=","az":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQBAMAAABsc2MHAAAAMFBMVEXvM0BQni8AteKFezROiqz////8ys7wQU3/7e/3k5ryU170b3n1fYX5sLXzYmzvMj9Dd4NnAAABIklEQVRYw+3Vv0rDUBTH8TMZEsXgK/gKvoIP4PIN8U/FJYPUIYsdirgVIyK4tKCCuDh1cO3oopvgIjj2ETLpZh2SdJf8QCnnN53pw7n3Hs61dXHMQQcddNBBBx1cYHBTHPuLBC9FcZQLvXeAjk6cwOVd/7Wr8kLo5KXNwisR+Ez6ZGYWjzXeKuxW1dc0UoBL8FZV8X1PAR6TVu8bj4NhfqK4wu2m1252fd4ezNivqxXgrD04YKsZ8MH8OtsEDqpi+QNIb/4dGMuPnLEjfZTZkD3p2MQPJHUpGuxPaNbMY8/K9mBEM9lBLlkO8/VlovVlISS5mckWrE0guT0dXcj+lCiDuktN4u9RURxOpT9z+Yt52RDH1sRx0EEHHXTQQQcXGPwBvo0T2NaolaEAAAAASUVORK5CYII=","br":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABwCAMAAACuL4swAAAAYFBMVEUAlED/ywAwJoE8oTH0xwQ+M4IZmTndwwn+//69vBBXRWhNRJKYtRrP5dyu3MJzW1dmqibOzd+R0K2AsCCaekGJg7fn8+7ktxtbuoRgWJ66ts+hncXPpR21kDBzxJZ1bqp8YzMJAAAEJUlEQVR42u1b23KEKBDVHkk6MsCAinj//7/cB2c3GQcUEy/UluctVSmn60AfT1+MogsXLly4cOHChQNxu4UdXxYnWcj0fcZxHH+GSuLHPX7i/hEufSMCJPHjK37BV2AkPpJ4guQRMH2hkZglsRWBKM7P5JgihGS5x3NI7gHTFwCJH/fYA+fJ9iOJvXCS4ti1xY4zFOeNvjIXIk0B0lSIvDybxNvXNLoUXpBOY/w6NFmy1x/vJtE9Y+xe/ys7S1taa3gAAGl7huJMtMUdHgCAaA9XnAl9OSwgP5bEibYkAhYhkgMVZ6ItZQoeSMujFGcqzS0BL5D2GNme2r4kBU+kyQFG8d23CPCG2N/jvPuWHFYg39koWmxfCatQ7mkUrbZPrAtQ7GgUrbavg5Xo9jKKdtuXkLUBpjsZRYdr7oqmlooxrpFxJqWsi4GuzJMtSLw5XHOiVY89V5wbNL1W6oaIWrO6qNxyXTrc9h+SJXNZ+JJxpU3POTdoFCpjENEojciYbAYAgOItwtb1tGw7bfkXNRqFDJlmGrlijHNE7Bki9qxHrhtKdOF3xr9WnNmSUtZNMVQVpQSAUEqroaglU4jYK85Ur7UciF+a/FZxZityh0jTqpEaUY0XUzdkUax/TeJCSZkDQMPsSlM1EjkqznSPDfU847WKs1SRCwAopDtfC8k5Ksa0qunC2+Q3irNckS+/5kghteGG9fjjoMU29X223NDwMoJVjdxwblThkyXeRnG5XRXHscd7ThIAWjPsFUP2VG/i8eilZPFqV8U+Nn/M61pxZIbX459enab7BgFOGaSNk9NKojJ8JJF4Pfy+wRFP7yCVM1wW3Gje88bnDnrp4VZJ8n3aNfaGoSSbJMlfZYYQO4nYG5Zv1kZcEurveml4y17raVOpFWf1do3YBRKffp9aAgRHujRKYbllF9bDLFA9DY8Wo0LbIhwQNzQLS3ZrzJKCvsmNO0Co5NaTgBkSc4D/vP1LlMXqouRPJbLT8rffZoa+2C5bSUJ1BaQh21v+ORLJYlb8TBAK0DjfI3/srjtk+1toJveQ2uKtdis7PQp3SZZ1kA0AJNltwrOq9UGpw9ns1vpwkPize0nYMHsFpcOsbtjzf3zOUvjWT6jq8XbWBTSUECuB2/YwLbI9V5gQAgBjwTSquVhr+zZQHJ8RxFBYRxE7zUuyeEUTvZIEAJr6uCa6bcRJ5upOd19rx1nO2kHOMBw6yPEZhb3qYDEcPAp7JzFfsvwHDxMt41gR2Dg2/IG2pb4PbSXAIttlJ14uHxHdqUsVVqPYdrlICUlF3rUh7PaEvtgTBb8a5U3iqTvBj7DX86LlDb2zFxyj8FdEZ+r7cNb6b4GvKUfBL3pH4a/KT0gM84uN0D/XiIL/4OVpFEP+ZCgK/6OrCxcuXLhw4cL/Df8AzA1J5xLwFRAAAAAASUVORK5CYII=","de":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABgAgMAAADnSZEKAAAACVBMVEUAAADdAAD/zgDGIigcAAAAKUlEQVRIx+3KIQEAAAgDMEpSkpQUQOC/6VUBcOonURTFtDhPoiiKYXEBnnr7PRKMv/MAAAAASUVORK5CYII=","fr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABrBAMAAAACzpRpAAAAD1BMVEUAJlTOESb////vrrWqtsbM2SoOAAAAQklEQVRo3u3MMQEAIAwDsB4zgAUc4N8cCvrtTAQkqeZW71QRCoVCoVAoFAqFQqFQKBQKhUKhUCgUCoVCoVAoFC6FH6x6QIA88KlHAAAAAElFTkSuQmCC","il":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB0BAMAAADwTiQnAAAALVBMVEX///8AOLi/ze1/m9scTsBoidWpu+fo7fkLQbv3+f2QqODS2/JRds43Y8grWsT0m5D4AAABbklEQVRo3u2ZPU5CYRBFvxB5JP6QHAViEA24AzLGWmJFJzvQuAG3QGn/CkvZgewAdiA7gJ1YKPKIFMS5amLmdq85yZe5c2cmL6VQKPQXQqwABjCAAQzgTwFDv6asLQbmfTFw1NTyKsPjBymwDDdS4BhOpMAZnEpNA3CrNA31AUrjdHl84khoGnjeBZ1x9jlLacHET7o3MzMb0DKbUn//unQAO5sy+dD11g2auFr4K8/X1F3qZj2uzcwuqJkNnO7JaaW9jybJ4CVNnf7OoH2wbOMFryV3B86Y3y2DpkOj6s6IMc3eMgrL1EbuFCsX6loZ4s/ZyhCaq5rjnwQjVnXNC/Bvq1qoawZzBfBzxpcUQPWT5UWR20Zu7GLrjWnseFtvLRxmgnCQx5c6YOUjQD6k5GNUPujlq8jasqTcsrv0peucfuGUr8TypV1/VsgPH/lpJj8eU34lBpbUB3go/gUEMIABDOA/AJ6LFTMwFNpGb/uGIphayE+EAAAAAElFTkSuQmCC","ps":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAMAAACpg44GAAAAP1BMVEUAljmWUTn++PjzeoFUVFRVuXvlLjftLjj///8AAACUHCPFPzgIAQEpCAkmhDjDJS5bcz1YERX7293wUVn4sravgPCtAAABTklEQVRo3u3XaW7CUAxF4WsoMS1laMv+14oYCoS8IY8f8RHCK/iko7zY+vr+RI98u4YDvfuBA93JmU9AcuYzEJz5AuRmvgKpmW9AaOY7IDNzD0jM3AcCMz8AeZkHQFrmIRCWOQFkZU4CSZnTQFDmDJCTOQukZM4DIZkLQEbmIpCQuQwEZK4A4zNXgdGZ60Dv7CNwRgDd57Nl2IwC+t8vHOi+pwPDMo8GRmUeDwzK3AIMydwEjMjcBgzI3AqcPHMzcOrM7cCJMz8DnDTzSwL374/klZ8Z+ENN/9XRlwX4ukVfWOkrP/xoop+d9MN9twicOnC1UejUfCaRgd1OaGB03hrQJDIQkLcIJOQtAU0iAyF5s0BK3hzQJDIQlDcJJOVNAU0iA2F5B0Ba3kegSWQgMG8PSMx7DzSJDITmvQKpef+BJpGB4LwnIDnvcYzN0wF5nCFVALpf+gAAAABJRU5ErkJggg==","ru":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABrBAMAAAACzpRpAAAAD1BMVEUAOabVKx7///+OMEuqveHHj55QAAAAP0lEQVRo3u3MQREAIAwDsFrAAhawgH9NmOhnRyIg2WURCoVCoVAoFApnhbcsAADwuVOWVSYUCoVCoVAoFM4KHyHsUx+AkDMLAAAAAElFTkSuQmCC","sy":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABrBAMAAAACzpRpAAAALVBMVEX///8AAAAAej3OESZAm21AQEDaSlr98/TULD/vrbTkeIT2z9TeX23rnab54eMD3g10AAABHklEQVRo3u2VPUoDURSFb+XfqOAW3MIBM45J5xbsBeGJjQwIqSyE6WWWIGQDA25AsLAVAi5BXIZFIgE5Qd7hWQTOV35cPph332PiuDDhoIMOOuiggw466KCDmxU8L0yYf+Gw1R3l4F13lK1L3VHuRrqjzE91R3kd646xDbSqo+wCveoo+8CL6viSgZHqfvORUkpXwElKKd3kuXXHt6LPc5yv1dxjruNXZvYz17S57o+P7vMd53Mxd6u4NQ8PAMaao8wAoNEcpQOAWnOManE2g+Ioe0DdAU+Ko+wA11PgQXGUZ0wi5jhTHF9yPURUXaM4vuS3iIj7WnF0yZPlD2jId/wtLweqPt+ZUlwUJo4K46CDDjrooIMOOuigg5sV/AZLQ/FbD26RDAAAAABJRU5ErkJggg==","tr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABrCAMAAADHPnloAAAANlBMVEXjChf2r7TqR1H4wsXzmJ3nJjLtWmL////lFiLpNkH98PHxe4L++Pn7293vbXT60dP84uTyjZMfmHvyAAACAUlEQVR42u2ay47DIAxFwbwhDfD/PzuLiSrIowqRgr3w2Ue9Mr62wRWCYRiGYRiGYRiGYRhmIt4ECMaT1GZWrdxGlKshJg+k2/HRdDT69HFnyEBDn43uCgoSvXa/SNj6wuF0c4JghDDBJumck7ietjt1MXXW8Gt2GdMssOzkHcMFnwh4+vrw1fPTTBHLKqGz73WggsLJQ19afepHqhkcL9dO3+8+iHHIoWtsBAeE3OafoacvtQG0t7+aFmnfOjjf/kxLlBZi7wt06ySB8raDdwKXOYb2bY+DEYGd4f2UE17EkECnN3FWqjknLAcFOiuEX+XyanEqjyyyCYxJDX84SpuCZlTghn7TI22RGWmPclJ3bPtwuf1Rba8H75YbGK6CUEs/3b5bsO2giUM+3OvnzfokI2iexGJmDoqHjSSoWTNuO2yN/NCsOtiN0zAqMNb3O8nTSEzrxa2NI8VppktCivMg+Yma/p2km/nv9615t7r+Xnw7LGniC0TbtyKR5/LLSuMKxeWNHHjdQnm7Md37769HSrPihLB/QS/h+iaCdci9wuW8HPqa8RJ0t4VQJxKhoO4h9nuSkrqD9mt2Ctfgx+tQlMkG/900aexi4yvtXZ0QAgrpbeeWaWcoQg0Q5HKQB4IUZtXfOEZVLcHFhPj/1wcATW0MwzAMwzAMwzAMwzAtf3QfIgDEQEqUAAAAAElFTkSuQmCC"}[code];return im}),img=i=>'<img src="'+flags[i].src+'" alt="'+names[i]+'">'
+const pair=/^#[a-f0-9-]{36}$/.test(location.hash)?location.hash.slice(1):''
+const sessionName=pair||new URLSearchParams(location.search).get('tur')||''
+const liveKey=sessionName?'live:'+sessionName:'live'
 const zero=()=>codes.map(()=>0), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('race3'+k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('race3'+k,JSON.stringify(v))}catch{$('#log').textContent='Kayıt yapılamadı. Sekmeyi açık tut.'}}
 let {goal,map}=read('settings',{goal:20,map:defaults}),live=false,ws,timer,state,pos,until=0,winner=-1
-const blank=()=>({score:zero(),dist:zero(),round:1,queue:[]}),sample={...blank(),dist:[.65,.43,.25,.51,.17,.35,.56].map(x=>Math.floor(goal*x)),score:[3,2,0,1,0,1,0],round:8}
-let demo=sample
-function persist(){if(live)save('live',state);else demo=state}
+const blank=()=>({score:zero(),dist:zero(),round:1,queue:[]})
+let demo=blank()
+function persist(){if(live)save(liveKey,state);else demo=state}
 function status(){
 let connected=live&&ws?.readyState===1
 document.body.style.setProperty('--dot',connected?'#49ffac':'#ffbf36')
@@ -68,10 +73,10 @@ $('#gifts').replaceChildren(...map.map((m,i)=>{let d=document.createElement('div
 }
 function switchMode(on){
 clearTimeout(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}
-live=on;state=on?read('live',blank()):demo;pos=state.dist.slice();winner=state.dist.findIndex(x=>x>=goal);until=0;$('#win').replaceChildren()
+live=on;state=on?read(liveKey,blank()):demo;pos=state.dist.slice();winner=state.dist.findIndex(x=>x>=goal);until=0;$('#win').replaceChildren()
 $('#demo').classList.toggle('selected',!on);$('#live').classList.toggle('selected',on)
 $('#keys').style.display=on?'none':'grid'
-$('#help').innerHTML=on?'<p>Bu bilgisayarda <a href="https://tikfinity.zerody.one/" target="_blank" rel="noopener">TikFinity Desktop</a> uygulamasını aç ve TikTok yayınına bağlan. Oyunu tek sekmede çalıştır.</p>':'<p>Hediye göndermek için ülkeye tıkla veya 1–7 tuşlarını kullan. Örnek skorlarla başlarsın.</p>'
+$('#help').innerHTML=on?'<p>Bu bilgisayarda <a href="https://tikfinity.zerody.one/" target="_blank" rel="noopener">TikFinity Desktop</a> uygulamasını aç ve TikTok yayınına bağlan. Oyunu tek sekmede çalıştır.</p>':'<p>Hediye göndermek için ülkeye tıkla veya 1–7 tuşlarını kullan. Her hediye bir adım ilerletir.</p>'
 $('#log').textContent='';$('#feed').textContent='Hediyenle bayrağını ilerlet!'
 render();if(on)connect();pump()
 }
@@ -98,21 +103,74 @@ winner=-1;$('#win').replaceChildren();pos=zero();$('#feed').textContent='Yeni tu
 }
 }
 const norm=x=>String(x??'').trim().toLowerCase().replaceAll('ı','i').replaceAll('̇',''),aliases=m=>m.split(',').map(norm).filter(Boolean)
+const streaks=new Map()
+function countNew(d,g,i,n,end){
+ const type=d.giftType??g.type??d.giftDetails?.giftType
+ if(Number(type)!==1 && (type!=null||end==null))return n
+ const group=d.groupId??d.group_id??g.groupId
+ const grouped=group!=null&&String(group)!=='0'&&String(group)!==''
+ const key=JSON.stringify([i,d.userId??d.user?.userId??d.uniqueId??d.nickname,grouped?String(group):null])
+ const now=Date.now()
+ for(const [k,v] of streaks)if(now-v.time>60000)streaks.delete(k)
+ const prev=streaks.get(key)?.n??0
+ if([true,1,'1','true'].includes(end)){
+   if(grouped)streaks.set(key,{n:Math.max(prev,n),time:now})
+   else streaks.delete(key)
+ }else if(end!=null||grouped)streaks.set(key,{n:Math.max(prev,n),time:now})
+ return Math.max(0,n-prev)
+}
 function receive(e){
 let msg;try{msg=JSON.parse(e.data)}catch{return}
 if(msg?.event!=='gift'||!msg.data)return
 let d=msg.data,g=d.gift||{},name=d.giftName||g.name,id=d.giftId??g.id,end=d.repeatEnd??g.repeatEnd
-if((Number(d.giftType??g.type)===1||end!=null)&&[false,0,'0','false'].includes(end)&&Number(d.giftType??g.type??1)===1)return
+
 const cost=d.diamondCount??g.diamondCount??d.extendedGiftInfo?.diamond_count??d.giftDetails?.diamondCount
 if(cost!=null&&Number(cost)!==1){$('#log').textContent=(name||id)+' sayılmadı. Yalnızca 1 jetonluk hediyeler geçerli.';return}
 let i=map.findIndex(m=>aliases(m).includes(norm(id)));if(i<0)i=map.findIndex(m=>aliases(m).includes(norm(name)))
 let n=Number(d.repeatCount??g.repeatCount??1)
 if(!Number.isSafeInteger(n)||n<1)return
 $('#log').textContent='Son hediye • '+(name||'')+' #'+(id??'?')+' ×'+n+' → '+(i<0?'Eşleşmedi. Ayarlardan ekle.':names[i])
-if(i>=0)gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
+if(i<0)return
+n=countNew(d,g,i,n,end)
+if(n>0)gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
 }
 function connect(){
-ws=new WebSocket('ws://localhost:21213/');ws.onmessage=receive;ws.onopen=status;ws.onclose=()=>{status();timer=setTimeout(connect,3000)}
+if(pair){
+ const script=document.createElement('script')
+ script.src='peer.min.js'
+ script.onload=()=>{
+ const client=new Peer({config:{iceServers:[]}})
+ let channel,last=0
+ ws={readyState:0,close:()=>client.destroy()}
+ function join(){
+ if(client.disconnected||client.destroyed)return
+ if(channel)channel.close()
+ last=Date.now()
+ const c=channel=client.connect('flag-'+pair,{reliable:true})
+ c.on('data',m=>{
+ if(channel!==c)return
+ last=Date.now()
+ if(m.event==='gift')receive({data:JSON.stringify(m)})
+ else {ws.readyState=m.ok?1:0;status()}
+ })
+ }
+ client.on('open',join)
+ client.on('error',()=>{$('#status').textContent='BİLGİSAYAR BEKLENİYOR'})
+ setInterval(()=>{
+ if(Date.now()-last<14000)return
+ ws.readyState=0;status()
+ if(client.disconnected)client.reconnect()
+ else if(client.open)join()
+ },4000)
+ }
+ document.head.append(script)
+ return
+}
+try{ws=new WebSocket('ws://localhost:21213/')}catch{
+ $('#status').textContent='TIKFINITY BAĞLANTISI ENGELLENDİ'
+ return
+}
+ws.onmessage=receive;ws.onopen=status;ws.onclose=()=>{status();timer=setTimeout(connect,3000)}
 }
 names.forEach((name,i)=>{
 let b=document.createElement('button');b.innerHTML=img(i)+name+'<kbd>'+(i+1)+'</kbd>';b.onclick=()=>{if(!live)gift(i,1,'Deneme')};$('#keys').append(b)
@@ -124,23 +182,25 @@ e.preventDefault();let next=Array.from(document.querySelectorAll('#mapping input
 if(next.some(m=>!aliases(m).length||!m.split(',')[0].trim())||new Set(all).size!==all.length)return alert('Her ülke için farklı bir hediye adı veya numarası gir.')
 let target=Number($('#goal').value)
 if(target!==goal){
-if(winner>=0||demo.dist.includes(goal)||read('live',blank()).dist.includes(goal))return alert('Tur kutlamasının bitmesini bekle.')
+if(winner>=0||demo.dist.includes(goal)||read(liveKey,blank()).dist.includes(goal))return alert('Tur kutlamasının bitmesini bekle.')
 if(!confirm('Hedef değişince iki modda da pist sıfırlanacak. Puanlar korunacak.'))return
-let current=live?state:read('live',blank());for(let s of [demo,current])s.dist=zero()
-save('live',current);pos=zero();goal=target
+let current=live?state:read(liveKey,blank());for(let s of [demo,current])s.dist=zero()
+save(liveKey,current);pos=zero();goal=target
 }
 map=next;save('settings',{goal,map});$('details').open=false;render()
 }
 $('#demo').onclick=()=>{if(live)switchMode(false)};$('#live').onclick=()=>{if(!live)switchMode(true)}
-$('#reset').onclick=()=>{if(confirm('Bu moddaki puanlar ve yarış sıfırlansın mı?')){state=blank();persist();switchMode(live)}}
+$('#reset').onclick=()=>{if(confirm('Bu moddaki puanlar ve yarış sıfırlansın mı?')){streaks.clear();state=blank();persist();switchMode(live)}}
 function toggle(){document.body.classList.toggle('show');if(document.body.classList.contains('show'))document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
 $('#full').onclick=toggle;$('main').ondblclick=toggle
 document.onfullscreenchange=()=>{if(!document.fullscreenElement)document.body.classList.remove('show')}
 document.onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('show');if(!live&&e.target.tagName!=='INPUT'&&/^[1-7]$/.test(e.key)&&!e.repeat)gift(+e.key-1,1,'Deneme')}
-const broadcast=location.pathname==='/yayin'
+const query=new URLSearchParams(location.search)
+const broadcast=!!pair||location.pathname==='/yayin'||query.get('yayin')==='1'
 if(broadcast){
  document.body.classList.add('show')
  $('main').ondblclick=null
+ $('main').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{})
  document.onkeydown=null
  document.onfullscreenchange=null
 }

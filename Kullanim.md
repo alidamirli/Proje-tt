@@ -22,3 +22,18 @@ Bağlantı kesilirse oyun otomatik tekrar dener. Kesinti sırasında kaçırıla
 
 Bayrak görselleri FlagCDN tarafından sağlanmıştır (https://flagcdn.com/). TikFinity Event API için ws://localhost:21213/ kullanılır.
 
+
+## TikTok LIVE Studio için dikey bağlantı
+
+Link kaynağının genişliğini 720, yüksekliğini 1280 yap. 1080 × 1920 de kullanabilirsin. Kaynağın kırpmasını sıfırla ve sahneye sığdır.
+
+- Yerel sunucu çalışırken http://127.0.0.1:8787/yayin adresini kullan.
+- Güncel sürüm GitHub Pages’e yüklendikten sonra yayın için https://alidamirli.github.io/Proje-tt/?yayin=1 kullan. Panel için adresin sonundaki ?yayin=1 bölümünü kaldır.
+
+Deneme yazısı yayın kaynağında görünmemeli. Bağlantı bekleniyor yazısı TikFinity bağlantısı kurulana kadar görünür. GitHub Pages üzerinden yerel bağlantı engellenirse yerel sunucuyu kullan. İki adresin ayarları ve skorları ayrıdır.
+
+## GitHub Pages ile tablet
+
+PC’de TikFinity açıkken https://alidamirli.github.io/Proje-tt/pc.html sayfasını aç ve tarayıcı yerel ağ erişimi sorarsa izin ver. Android tabletle QR kodunu okut ve Chrome’da aç. Kodu sadece yayından önce göster. Oyun alanına dokunarak tam ekrana geç. Bilgisayar sayfasını yenilemek yeni bir kod ve sıfır skor üretir. Tablet sayfasını yenilemek aynı skoru korur.
+
+PeerJS Cloud eşleştirmeyi sağlar. Hediye bilgileri WebRTC üzerinden doğrudan gider. Aynı ağdaki cihazlar birbirine ulaşabilmeli. Kopukluk sırasında gelen hediyeler kaybolabilir. TikFinity bağlantısı TikTok yayınının başladığını doğrulamaz.

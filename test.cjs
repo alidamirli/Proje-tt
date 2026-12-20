@@ -9,7 +9,12 @@ await page.waitForTimeout(400)
 await page.screenshot({path:'preview.png',scale:'device'})
 await page.click('#live')
 await page.evaluate(()=>{for(let [repeatCount,repeatEnd] of [[1,false],[18,false],[21,true]])ws.onmessage({data:JSON.stringify({event:'gift',data:{giftType:1,giftName:'Rose',repeatCount,repeatEnd}})})})
-await page.waitForTimeout(5800)
+const immediate=await page.evaluate(()=>{
+ const send=(repeatCount,repeatEnd)=>receive({data:JSON.stringify({event:'gift',data:{userId:'x',groupId:'77',giftType:1,giftName:'TikTok',diamondCount:1,repeatCount,repeatEnd}})})
+ return [[1,false],[2,false],[5,false],[5,true],[5,true]].map(pair=>{send(...pair);return state.queue.filter(x=>x.i===1).reduce((sum,x)=>sum+x.n,0)})
+})
+require('node:assert/strict').deepEqual(immediate,[1,2,5,5,5])
+await page.waitForFunction(()=>state.round===2&&winner===-1)
 const assert=require('node:assert/strict')
 const check=async()=>assert.deepEqual(await page.evaluate(()=>[state.score[0],state.dist[0],state.round]),[1,1,2])
 await check()
@@ -27,7 +32,7 @@ for(let giftName of ['Rose','TikTok','GG','Tulip','Ice Cream Cone','Wink wink','
  for(let diamondCount of [1,5])receive({data:JSON.stringify({event:'gift',data:{giftName,diamondCount}})})
 }
 })
-assert.deepEqual(await page.evaluate(()=>state.dist),[2,1,1,1,1,1,1])
+assert.deepEqual(await page.evaluate(()=>state.dist),[2,6,1,1,1,1,1])
 console.log('OK')
 }finally{await browser.close()}
 })()

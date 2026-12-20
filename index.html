@@ -18,6 +18,8 @@ aside{width:360px;max-width:96vw;background:#101a2dee;border:1px solid #253653;b
 #gifts span{grid-column:1/3;max-width:100%;font-size:2.5cqw}
 footer{bottom:1.7cqw}
 #keys button:last-child{grid-column:1/3}
+body.show{width:100vw;height:100vh;overflow:hidden;margin:0;padding:0}
+body.show main{flex:none;width:min(100vw,56.25vh);height:min(100vh,177.777778vw)}
 </style>
 <main>
 <canvas width="1080" height="1920"></canvas>
@@ -49,11 +51,14 @@ function icon(i){
  return '<strong style="background-image:var(--sheet'+file+');background-position:'+((x-100)*100/1090)+'% '+((y-100)*100/([996,1006,1028,1011][file]-200))+'%"></strong>'
 }
 const flags=codes.map(code=>{let im=new Image;im.src='flags/'+code+'.png';return im}),img=i=>'<img src="'+flags[i].src+'" alt="'+names[i]+'">'
+const pair=/^#[a-f0-9-]{36}$/.test(location.hash)?location.hash.slice(1):''
+const sessionName=pair||new URLSearchParams(location.search).get('tur')||''
+const liveKey=sessionName?'live:'+sessionName:'live'
 const zero=()=>codes.map(()=>0), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('race3'+k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('race3'+k,JSON.stringify(v))}catch{$('#log').textContent='Kayıt yapılamadı. Sekmeyi açık tut.'}}
 let {goal,map}=read('settings',{goal:20,map:defaults}),live=false,ws,timer,state,pos,until=0,winner=-1
-const blank=()=>({score:zero(),dist:zero(),round:1,queue:[]}),sample={...blank(),dist:[.65,.43,.25,.51,.17,.35,.56].map(x=>Math.floor(goal*x)),score:[3,2,0,1,0,1,0],round:8}
-let demo=sample
-function persist(){if(live)save('live',state);else demo=state}
+const blank=()=>({score:zero(),dist:zero(),round:1,queue:[]})
+let demo=blank()
+function persist(){if(live)save(liveKey,state);else demo=state}
 function status(){
 let connected=live&&ws?.readyState===1
 document.body.style.setProperty('--dot',connected?'#49ffac':'#ffbf36')
@@ -68,10 +73,10 @@ $('#gifts').replaceChildren(...map.map((m,i)=>{let d=document.createElement('div
 }
 function switchMode(on){
 clearTimeout(timer);if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close();ws=null}
-live=on;state=on?read('live',blank()):demo;pos=state.dist.slice();winner=state.dist.findIndex(x=>x>=goal);until=0;$('#win').replaceChildren()
+live=on;state=on?read(liveKey,blank()):demo;pos=state.dist.slice();winner=state.dist.findIndex(x=>x>=goal);until=0;$('#win').replaceChildren()
 $('#demo').classList.toggle('selected',!on);$('#live').classList.toggle('selected',on)
 $('#keys').style.display=on?'none':'grid'
-$('#help').innerHTML=on?'<p>Bu bilgisayarda <a href="https://tikfinity.zerody.one/" target="_blank" rel="noopener">TikFinity Desktop</a> uygulamasını aç ve TikTok yayınına bağlan. Oyunu tek sekmede çalıştır.</p>':'<p>Hediye göndermek için ülkeye tıkla veya 1–7 tuşlarını kullan. Örnek skorlarla başlarsın.</p>'
+$('#help').innerHTML=on?'<p>Bu bilgisayarda <a href="https://tikfinity.zerody.one/" target="_blank" rel="noopener">TikFinity Desktop</a> uygulamasını aç ve TikTok yayınına bağlan. Oyunu tek sekmede çalıştır.</p>':'<p>Hediye göndermek için ülkeye tıkla veya 1–7 tuşlarını kullan. Her hediye bir adım ilerletir.</p>'
 $('#log').textContent='';$('#feed').textContent='Hediyenle bayrağını ilerlet!'
 render();if(on)connect();pump()
 }
@@ -98,21 +103,74 @@ winner=-1;$('#win').replaceChildren();pos=zero();$('#feed').textContent='Yeni tu
 }
 }
 const norm=x=>String(x??'').trim().toLowerCase().replaceAll('ı','i').replaceAll('̇',''),aliases=m=>m.split(',').map(norm).filter(Boolean)
+const streaks=new Map()
+function countNew(d,g,i,n,end){
+ const type=d.giftType??g.type??d.giftDetails?.giftType
+ if(Number(type)!==1 && (type!=null||end==null))return n
+ const group=d.groupId??d.group_id??g.groupId
+ const grouped=group!=null&&String(group)!=='0'&&String(group)!==''
+ const key=JSON.stringify([i,d.userId??d.user?.userId??d.uniqueId??d.nickname,grouped?String(group):null])
+ const now=Date.now()
+ for(const [k,v] of streaks)if(now-v.time>60000)streaks.delete(k)
+ const prev=streaks.get(key)?.n??0
+ if([true,1,'1','true'].includes(end)){
+   if(grouped)streaks.set(key,{n:Math.max(prev,n),time:now})
+   else streaks.delete(key)
+ }else if(end!=null||grouped)streaks.set(key,{n:Math.max(prev,n),time:now})
+ return Math.max(0,n-prev)
+}
 function receive(e){
 let msg;try{msg=JSON.parse(e.data)}catch{return}
 if(msg?.event!=='gift'||!msg.data)return
 let d=msg.data,g=d.gift||{},name=d.giftName||g.name,id=d.giftId??g.id,end=d.repeatEnd??g.repeatEnd
-if((Number(d.giftType??g.type)===1||end!=null)&&[false,0,'0','false'].includes(end)&&Number(d.giftType??g.type??1)===1)return
+
 const cost=d.diamondCount??g.diamondCount??d.extendedGiftInfo?.diamond_count??d.giftDetails?.diamondCount
 if(cost!=null&&Number(cost)!==1){$('#log').textContent=(name||id)+' sayılmadı. Yalnızca 1 jetonluk hediyeler geçerli.';return}
 let i=map.findIndex(m=>aliases(m).includes(norm(id)));if(i<0)i=map.findIndex(m=>aliases(m).includes(norm(name)))
 let n=Number(d.repeatCount??g.repeatCount??1)
 if(!Number.isSafeInteger(n)||n<1)return
 $('#log').textContent='Son hediye • '+(name||'')+' #'+(id??'?')+' ×'+n+' → '+(i<0?'Eşleşmedi. Ayarlardan ekle.':names[i])
-if(i>=0)gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
+if(i<0)return
+n=countNew(d,g,i,n,end)
+if(n>0)gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
 }
 function connect(){
-ws=new WebSocket('ws://localhost:21213/');ws.onmessage=receive;ws.onopen=status;ws.onclose=()=>{status();timer=setTimeout(connect,3000)}
+if(pair){
+ const script=document.createElement('script')
+ script.src='peer.min.js'
+ script.onload=()=>{
+ const client=new Peer({config:{iceServers:[]}})
+ let channel,last=0
+ ws={readyState:0,close:()=>client.destroy()}
+ function join(){
+ if(client.disconnected||client.destroyed)return
+ if(channel)channel.close()
+ last=Date.now()
+ const c=channel=client.connect('flag-'+pair,{reliable:true})
+ c.on('data',m=>{
+ if(channel!==c)return
+ last=Date.now()
+ if(m.event==='gift')receive({data:JSON.stringify(m)})
+ else {ws.readyState=m.ok?1:0;status()}
+ })
+ }
+ client.on('open',join)
+ client.on('error',()=>{$('#status').textContent='BİLGİSAYAR BEKLENİYOR'})
+ setInterval(()=>{
+ if(Date.now()-last<14000)return
+ ws.readyState=0;status()
+ if(client.disconnected)client.reconnect()
+ else if(client.open)join()
+ },4000)
+ }
+ document.head.append(script)
+ return
+}
+try{ws=new WebSocket('ws://localhost:21213/')}catch{
+ $('#status').textContent='TIKFINITY BAĞLANTISI ENGELLENDİ'
+ return
+}
+ws.onmessage=receive;ws.onopen=status;ws.onclose=()=>{status();timer=setTimeout(connect,3000)}
 }
 names.forEach((name,i)=>{
 let b=document.createElement('button');b.innerHTML=img(i)+name+'<kbd>'+(i+1)+'</kbd>';b.onclick=()=>{if(!live)gift(i,1,'Deneme')};$('#keys').append(b)
@@ -124,23 +182,25 @@ e.preventDefault();let next=Array.from(document.querySelectorAll('#mapping input
 if(next.some(m=>!aliases(m).length||!m.split(',')[0].trim())||new Set(all).size!==all.length)return alert('Her ülke için farklı bir hediye adı veya numarası gir.')
 let target=Number($('#goal').value)
 if(target!==goal){
-if(winner>=0||demo.dist.includes(goal)||read('live',blank()).dist.includes(goal))return alert('Tur kutlamasının bitmesini bekle.')
+if(winner>=0||demo.dist.includes(goal)||read(liveKey,blank()).dist.includes(goal))return alert('Tur kutlamasının bitmesini bekle.')
 if(!confirm('Hedef değişince iki modda da pist sıfırlanacak. Puanlar korunacak.'))return
-let current=live?state:read('live',blank());for(let s of [demo,current])s.dist=zero()
-save('live',current);pos=zero();goal=target
+let current=live?state:read(liveKey,blank());for(let s of [demo,current])s.dist=zero()
+save(liveKey,current);pos=zero();goal=target
 }
 map=next;save('settings',{goal,map});$('details').open=false;render()
 }
 $('#demo').onclick=()=>{if(live)switchMode(false)};$('#live').onclick=()=>{if(!live)switchMode(true)}
-$('#reset').onclick=()=>{if(confirm('Bu moddaki puanlar ve yarış sıfırlansın mı?')){state=blank();persist();switchMode(live)}}
+$('#reset').onclick=()=>{if(confirm('Bu moddaki puanlar ve yarış sıfırlansın mı?')){streaks.clear();state=blank();persist();switchMode(live)}}
 function toggle(){document.body.classList.toggle('show');if(document.body.classList.contains('show'))document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
 $('#full').onclick=toggle;$('main').ondblclick=toggle
 document.onfullscreenchange=()=>{if(!document.fullscreenElement)document.body.classList.remove('show')}
 document.onkeydown=e=>{if(e.key==='Escape')document.body.classList.remove('show');if(!live&&e.target.tagName!=='INPUT'&&/^[1-7]$/.test(e.key)&&!e.repeat)gift(+e.key-1,1,'Deneme')}
-const broadcast=location.pathname==='/yayin'
+const query=new URLSearchParams(location.search)
+const broadcast=!!pair||location.pathname==='/yayin'||query.get('yayin')==='1'
 if(broadcast){
  document.body.classList.add('show')
  $('main').ondblclick=null
+ $('main').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{})
  document.onkeydown=null
  document.onfullscreenchange=null
 }

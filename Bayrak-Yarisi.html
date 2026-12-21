@@ -21,6 +21,27 @@ footer{bottom:1.7cqw}
 body.show{width:100vw;height:100vh;overflow:hidden;margin:0;padding:0}
 body.show main{flex:none;width:min(100vw,56.25vh);height:min(100vh,177.777778vw)}
 #tabletFull{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 26px;background:#dcff42;color:#101621;border:2px solid #fff;border-radius:16px;font-size:20px;white-space:nowrap;box-shadow:0 6px 28px #000a}
+@media(min-aspect-ratio:1/1){
+ body.show main{width:100vw;height:100vh;background:linear-gradient(125deg,#183b7e,#071532 85%)}
+ body.show canvas{width:69%;height:184vh;top:-45.6vh;clip-path:inset(30.6% 0 25.4% 0)}
+ body.show header{width:69%;height:11vh;padding:0 2vw;display:flex;align-items:center;justify-content:space-between}
+ body.show h1{font-size:min(5vw,7vh);letter-spacing:-.3vw;text-shadow:0 .4vh #12316a}
+ body.show #status{font-size:min(1.4vw,2.2vh);margin:0;letter-spacing:0;padding:1vh 1vw;gap:.6vw}
+ body.show #track{display:none}
+ body.show #feed{position:absolute;bottom:0;width:69%;font-size:3.6vh;line-height:8vh}
+ body.show section{position:absolute;right:1%;width:29%;margin:0;top:2vh}
+ body.show section:last-of-type{top:46vh}
+ body.show h3{font-size:min(1.65vw,2.8vh);margin:0 0 1.5vh;letter-spacing:.06vw}
+ body.show #rank,body.show #gifts{gap:1vh .6vw}
+ body.show #rank div:nth-child(n),body.show #gifts div:nth-child(n){width:14vw;height:8.3vh;font-size:min(2vw,3.2vh);gap:.5vw;padding:0 .5vw;border-radius:1vh}
+ body.show #rank i{font-size:2.3vh}
+ body.show #rank b{font-size:min(2.3vw,4vh)}
+ body.show main section img{width:3.6vw;height:2.4vw}
+ body.show #gifts div:nth-child(n){height:10vh;grid-template-rows:6vh 3vh;gap:0}
+ body.show #gifts strong{width:6vh;height:6vh}
+ body.show #gifts span{font-size:min(1.45vw,2.6vh)}
+ body.show footer{bottom:1vh;right:0;width:31%;font-size:1.25vw}
+}
 </style>
 <main>
 <canvas width="1080" height="1920"></canvas>
@@ -210,6 +231,12 @@ const query=new URLSearchParams(location.search)
 const broadcast=!!pair||location.pathname==='/yayin'||query.get('yayin')==='1'
 if(broadcast){
  document.body.classList.add('show')
+ function fitTablet(){
+ const ratio=innerWidth/innerHeight
+ $('main').style.transform=ratio<1&&ratio>9/16?'scaleX('+Math.min(1.42,ratio*16/9)+')':''
+ }
+ window.addEventListener('resize',fitTablet)
+ fitTablet()
  $('main').ondblclick=null
  $('main').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{})
  document.onkeydown=null

@@ -45,7 +45,7 @@ body.show main{flex:none;width:min(100vw,56.25vh);height:min(100vh,177.777778vw)
 <p>Yayın ekranından çıkmak için Esc veya çift tıkla.</p>
 </aside>
 <script>
-const $=s=>document.querySelector(s), names=['Azerbaycan','Türkiye','İsrail','Filistin','Suriye','Almanya','Rusya'],codes=['az','tr','il','ps','sy','de','ru'],defaults=['Rose,Gül,5655','TikTok','GG','Tulip,Lale','Ice Cream Cone,Dondurma Külahı','Wink wink','Heart Me'],colors=['#19e5ff','#ff3655','#578aff','#4cef7e','#54f2cd','#ffbf36','#b0efff']
+const $=s=>document.querySelector(s), names=['Azerbaycan','Türkiye','İsrail','Filistin','Suriye','Almanya','Rusya'],codes=['az','tr','il','ps','sy','de','ru'],defaults=['Rose,Gül,5655','TikTok','GG','Tulip,Lale','Ice Cream Cone,Dondurma Külahı,Külah Dondurma','Wink wink,Göz kırp','Heart Me,Kalbim'],colors=['#19e5ff','#ff3655','#578aff','#4cef7e','#54f2cd','#ffbf36','#b0efff']
 const sprites=[[3,174,105],[2,170,473],[0,1117,453],[1,171,451],[1,485,120],[2,802,474],[3,803,120]]
 function icon(i){
  const [file,x,y]=sprites[i]
@@ -133,7 +133,9 @@ if(!Number.isSafeInteger(n)||n<1)return
 $('#log').textContent='Son hediye • '+(name||'')+' #'+(id??'?')+' ×'+n+' → '+(i<0?'Eşleşmedi. Ayarlardan ekle.':names[i])
 if(i<0)return
 n=countNew(d,g,i,n,end)
-if(n>0)gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
+if(!n){$("#log").textContent="Seri güncellemesi • Önceden sayıldı";return}
+$("#log").textContent=names[i]+" +"+n+" adım"
+gift(i,n,String(d.nickname||d.user?.nickname||d.uniqueId||'İzleyici').slice(0,18))
 }
 function connect(){
 if(pair){
@@ -151,7 +153,15 @@ if(pair){
  c.on('data',m=>{
  if(channel!==c)return
  last=Date.now()
- if(m.event==='gift')receive({data:JSON.stringify(m)})
+ if(m.event==='ping'){
+ c.send({receipt:'Tablet bağlantısı çalışıyor • Puan değişmedi'})
+ return
+ }
+ if(m.event==='gift'){
+ $('#log').textContent='Geçersiz hediye verisi'
+ receive({data:JSON.stringify(m)})
+ c.send({receipt:'Tablet • '+$('#log').textContent})
+ }
  else {ws.readyState=m.ok?1:0;status()}
  })
  }

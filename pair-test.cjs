@@ -5,7 +5,7 @@ try{
 const base='https://alidamirli.github.io/Proje-tt/'
 const a=await b.newPage(),p=await b.newPage({viewport:{width:800,height:1280},hasTouch:true,isMobile:true})
 await a.context().grantPermissions(['local-network-access'],{origin:base});for(let x of [a,p]){
- if(!process.argv[2])await x.route(base+'**',r=>r.fulfill({path:r.request().url().slice(base.length)||'index.html'}))
+ if(!process.argv[2])await x.route(base+'**',r=>r.fulfill({path:r.request().url().split('?')[0].slice(base.length)||'index.html'}))
  x.on('pageerror',console.error)
  x.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,180))})
 }
@@ -24,7 +24,7 @@ await p.waitForTimeout(4000)
 console.log(await a.locator('#info').innerText(),await p.locator('#status').innerText())
 await a.evaluate(()=>ws.onmessage({data:JSON.stringify({event:'gift',data:{giftName:'Rose',diamondCount:1}})}))
 await p.waitForTimeout(500)
-console.log(await p.evaluate(()=>state.dist))
+console.log(await p.evaluate(()=>state.dist),await a.locator('#receipt').innerText())
 }finally{await b.close()}
 })()
 

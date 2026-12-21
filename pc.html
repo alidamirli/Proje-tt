@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayrak Yarışı • Tablet bağlantısı</title>
 <style>body{margin:0;background:#07142a;color:#fff;font:17px/1.5 system-ui;display:grid;place-items:center;min-height:100vh;text-align:center}main{max-width:480px;padding:24px}b,a{color:#dcff42}img{max-width:100%;border-radius:14px}small{color:#aec4ef}a{overflow-wrap:anywhere}h1{margin:0}</style>
-<main><h1>Tablet bağlantısı</h1><p id="tf">TikFinity bekleniyor</p><b id="info">Bağlantı hazırlanıyor…</b><p id="qr"></p><a id="url"></a><p>Yayından önce tablet kamerasıyla kodu okut. Bu pencereyi ve TikFinity’yi açık tut.</p><small>Kodu paylaşma. Her yenilemede yeni bir yarış bağlantısı oluşur. Eşleştirme için PeerJS kullanılır.</small></main>
+<main><h1>Tablet bağlantısı</h1><p id="tf">TikFinity bekleniyor</p><b id="info">Bağlantı hazırlanıyor…</b><p id="event">Hediye bekleniyor</p><p id="receipt"></p><button id="check" style="padding:12px;border-radius:10px;background:#dcff42">Tablet bağlantısını test et</button><p id="qr"></p><a id="url"></a><p>Yayından önce tablet kamerasıyla kodu okut. Bu pencereyi ve TikFinity’yi açık tut.</p><small>Kodu paylaşma. Her yenilemede yeni bir yarış bağlantısı oluşur. Eşleştirme için PeerJS kullanılır.</small></main>
 <script src="peer.min.js"></script><script src="qr.js"></script>
 <script>
 const $=id=>document.getElementById(id)
@@ -13,7 +13,7 @@ function report(){
  if(link?.open)link.send({ok})
 }
 host.on('open',()=>{
- const u=new URL('./',location.href)
+ const u=new URL('./?v=4',location.href)
  u.hash=token
  const code=qrcode(0,'M');code.addData(u.href);code.make()
  $('qr').innerHTML=code.createImgTag(6,24)
@@ -23,23 +23,34 @@ host.on('open',()=>{
 host.on('error',e=>$('info').textContent='Eşleştirme hatası • '+e.type)
 host.on('disconnected',()=>{if(!host.destroyed)setTimeout(()=>host.reconnect(),3000)})
 host.on('connection',c=>{
+ c.on('data',m=>{if(c===link&&typeof m?.receipt==='string')$('receipt').textContent=m.receipt.slice(0,160)})
  c.on('open',()=>{
  if(link?.open){c.close();return}
  link=c;$('info').textContent='Tablet bağlı';report()
  })
  c.on('close',()=>{if(link===c){link=null;$('info').textContent='Tablet bekleniyor'}})
 })
+$('check').onclick=()=>{
+ $('receipt').textContent=link?.open?'Tablet yanıtı bekleniyor':'Tablet bağlı değil'
+ if(link?.open)link.send({event:'ping'})
+}
 const users=new Map()
 function connect(){
  try{ws=new WebSocket('ws://localhost:21213/')}catch{report();return}
  ws.onopen=report;ws.onclose=()=>{report();setTimeout(connect,3000)}
  ws.onmessage=e=>{
- if(!link?.open)return
+
  let m;try{m=JSON.parse(e.data)}catch{return}
  if(m?.event!=='gift'||!m.data)return
  const d=m.data,g=d.gift||{},who=d.userId??d.user?.userId??d.uniqueId??d.nickname
+ const details=d.giftDetails??d.extendedGiftInfo??{}
+ const name=d.giftName||g.name||details.giftName||details.name
+ const id=d.giftId??g.id??details.id
+ $('event').textContent='TikFinity • '+(d.tikfinityUsername||'')+' • '+(name||'Hediye')+' #'+(id??'?')+' ×'+(d.repeatCount??1)
+ $('receipt').textContent=link?.open?'Tablet yanıtı bekleniyor':'Hediye iletilemedi • Tablet bağlı değil'
+ if(!link?.open)return
  if(!users.has(who))users.set(who,users.size+1)
- link.send({event:'gift',data:{userId:users.get(who),giftName:d.giftName??g.name,giftId:d.giftId??g.id,giftType:d.giftType??g.type??d.giftDetails?.giftType,groupId:d.groupId??d.group_id??g.groupId,repeatEnd:d.repeatEnd??g.repeatEnd,repeatCount:d.repeatCount??g.repeatCount,diamondCount:d.diamondCount??g.diamondCount??d.extendedGiftInfo?.diamond_count??d.giftDetails?.diamondCount}})
+ link.send({event:'gift',data:{userId:users.get(who),giftName:name,giftId:id,giftType:d.giftType??g.type??d.giftDetails?.giftType,groupId:d.groupId??d.group_id??g.groupId,repeatEnd:d.repeatEnd??g.repeatEnd,repeatCount:d.repeatCount??g.repeatCount,diamondCount:d.diamondCount??g.diamondCount??d.extendedGiftInfo?.diamond_count??d.giftDetails?.diamondCount}})
  }
 }
 connect();setInterval(report,4000)

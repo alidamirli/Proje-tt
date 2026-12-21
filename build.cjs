@@ -1,5 +1,5 @@
 const fs=require('node:fs')
 let files=Object.fromEntries(fs.readdirSync('flags').map(f=>[f.split('.')[0],'data:image/png;base64,'+fs.readFileSync('flags/'+f,'base64')]))
-let html=fs.readFileSync('index.html','utf8').replace("'flags/'+code+'.png'",()=>JSON.stringify(files)+'[code]').replace('<script src="stadium.js"></script>',()=>'<script>'+fs.readFileSync('stadium.js','utf8')+'</script>')
+let html=fs.readFileSync('index.html','utf8').replace("'flags/'+code+'.png'",()=>JSON.stringify(files)+'[code]').replace('<script src="stadium.js?v=rank1"></script>',()=>'<script>'+fs.readFileSync('stadium.js','utf8')+'</script>')
 for(let i=0;i<4;i++)html=html.replace('gifts/'+i+'.jpeg',()=> 'data:image/jpeg;base64,'+fs.readFileSync('gifts/'+i+'.jpeg','base64'))
 fs.writeFileSync('Bayrak-Yarisi.html',html)

@@ -25,8 +25,7 @@ let y=topY+j*lane
 rect(0,y,100,lane-.2,j%2?'#112b59':'#17376c')
 for(let x=0;x<100;x+=10)rect(x,y,5,lane-.2,'#fff03a06')
 rect(0,y,11,lane-.2,'#061536af')
-rect(0,y,1,lane-.2,colors[j])
-label(codes[j].toUpperCase(),5.7,y+4.95,3.6,'white')
+
 for(let k=0;k<10;k++)rect(11,y+k*lane/10,.3,.68,'#6999d7')
 for(let x=14;x<100;x+=5)rect(x,y+lane/2,2,.28,'#a6ceff44')
 rect(0,y+lane-.25,100,.25,'#4e72aa')
@@ -40,10 +39,14 @@ let prev=0
 function frame(t){
 let dt=Math.min(.1,(t-prev)/1000);prev=t
 c.setTransform(1,0,0,1,0,0);c.drawImage(back,0,0);c.scale(10.8,10.8)
-for(let i=0;i<codes.length;i++){
+for(let rank=0;rank<standings.length;rank++){
+const i=standings[rank]
+const row=topY+lane*rank
+rect(0,row,1,lane-.2,colors[i])
+label(codes[i].toUpperCase(),5.7,row+4.95,3.6,'white')
 let dest=until&&winner>=0?pos[i]:state.dist[i],moving=pos[i]<dest
 pos[i]=Math.min(dest,pos[i]+dt*Math.max(goal*.1,(dest-pos[i])*3))
-let x=12.5+64*pos[i]/goal,y=topY+lane*(i+.5),col=colors[i]
+let x=12.5+64*pos[i]/goal,y=row+lane/2,col=colors[i]
 label(Math.floor(pos[i]+.00001)+'/'+goal,5.65,y+3.3,2.35,'#aec8ed')
 let grad=c.createLinearGradient(11,0,x+5,0);grad.addColorStop(0,col+'0d');grad.addColorStop(1,col+'85')
 rect(11.4,y-3,x-7,6,grad)

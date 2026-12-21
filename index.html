@@ -87,9 +87,11 @@ document.body.style.setProperty('--dot',connected?'#49ffac':'#ffbf36')
 $('#status').textContent=(live?connected?'TIKFINITY BAĞLI':'BAĞLANTI BEKLENİYOR':'DENEME')+'  •  TUR '+state.round
 $('.light').textContent=live?connected?'TikFinity bağlı • Yayın durumunu uygulamadan kontrol et.':'TikFinity bekleniyor • Otomatik yeniden deneniyor.':'Deneme modu • Canlı puanlar etkilenmez.'
 }
+let standings=[]
 function render(){
 status()
-$('#rank').innerHTML=codes.map((_,i)=>i).sort((a,b)=>state.score[b]-state.score[a]||state.dist[b]-state.dist[a]).map((i,j)=>'<div><i>'+(j+1)+'</i>'+img(i)+codes[i].toUpperCase()+'<b>'+state.score[i]+'</b></div>').join('')
+standings=codes.map((_,i)=>i).sort((a,b)=>state.score[b]-state.score[a]||state.dist[b]-state.dist[a])
+$('#rank').innerHTML=standings.map((i,j)=>'<div><i>'+(j+1)+'</i>'+img(i)+codes[i].toUpperCase()+'<b>'+state.score[i]+'</b></div>').join('')
 $('footer').textContent=goal+' hediye = finiş   •   İlk bitiren +1 puan kazanır'
 $('#gifts').replaceChildren(...map.map((m,i)=>{let d=document.createElement('div');d.innerHTML=img(i)+(m===defaults[i]?icon(i):'<strong>🎁</strong>')+'<span></span>';d.lastChild.textContent=m.split(',')[0];return d}))
 }
@@ -257,6 +259,6 @@ if(broadcast){
 }
 switchMode(broadcast)
 </script>
-<script src="stadium.js"></script>
+<script src="stadium.js?v=rank1"></script>
 </html>
 

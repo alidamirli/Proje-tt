@@ -33,6 +33,12 @@ for(let giftName of ['Rose','TikTok','GG','Tulip','Ice Cream Cone','Wink wink','
 }
 })
 assert.deepEqual(await page.evaluate(()=>state.dist),[2,6,1,1,1,1,1])
+assert.deepEqual(await page.evaluate(()=>standings.slice(0,2)),[0,1])
+await page.click('#demo')
+await page.keyboard.press('7')
+await page.keyboard.press('7')
+await page.waitForTimeout(250)
+assert.deepEqual(await page.evaluate(()=>[standings[0],document.querySelector('#rank img').alt,state.dist[6],state.dist[1]]),[6,'Rusya',2,1])
 console.log('OK')
 }finally{await browser.close()}
 })()

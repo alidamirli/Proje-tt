@@ -34,6 +34,6 @@ Deneme yazısı yayın kaynağında görünmemeli. Bağlantı bekleniyor yazıs�
 
 ## GitHub Pages ile tablet
 
-PC’de TikFinity açıkken https://alidamirli.github.io/Proje-tt/pc.html sayfasını aç ve tarayıcı yerel ağ erişimi sorarsa izin ver. Android tabletle QR kodunu okut ve Chrome’da aç. Kodu sadece yayından önce göster. Oyun alanına dokunarak tam ekrana geç. Bilgisayar sayfasını yenilemek yeni bir kod ve sıfır skor üretir. Tablet sayfasını yenilemek aynı skoru korur.
+PC’de TikFinity açıkken https://alidamirli.github.io/Proje-tt/pc.html sayfasını aç ve tarayıcı yerel ağ erişimi sorarsa izin ver. Android tabletle QR kodunu okut ve Chrome’da aç. Kodu sadece yayından önce göster. Oyun alanına dokunarak tam ekrana geç. Güncel bilgisayar panelini aynı sekmede yenilemek kodu korur. Sıfırdan başlamak için Yeni yarış seç. Eski sürümden geçerken QR kodunun altındaki oyun bağlantısını kopyala, eski bilgisayar sekmesini kapat ve yeni panelde Eski yarışa bağlan seçeneğine yapıştır. Tablet sayfasını yenilemek aynı skoru korur.
 
 PeerJS Cloud eşleştirmeyi sağlar. Hediye bilgileri WebRTC üzerinden doğrudan gider. Aynı ağdaki cihazlar birbirine ulaşabilmeli. Kopukluk sırasında gelen hediyeler kaybolabilir. TikFinity bağlantısı TikTok yayınının başladığını doğrulamaz.

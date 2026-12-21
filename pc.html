@@ -1,31 +1,47 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayrak Yarışı • Tablet bağlantısı</title>
 <style>body{margin:0;background:#07142a;color:#fff;font:17px/1.5 system-ui;display:grid;place-items:center;min-height:100vh;text-align:center}main{max-width:480px;padding:24px}b,a{color:#dcff42}img{max-width:100%;border-radius:14px}small{color:#aec4ef}a{overflow-wrap:anywhere}h1{margin:0}</style>
-<main><h1>Tablet bağlantısı</h1><p id="tf">TikFinity bekleniyor</p><b id="info">Bağlantı hazırlanıyor…</b><p id="event">Hediye bekleniyor</p><p id="receipt"></p><button id="check" style="padding:12px;border-radius:10px;background:#dcff42">Tablet bağlantısını test et</button><p id="qr"></p><a id="url"></a><p>Yayından önce tablet kamerasıyla kodu okut. Bu pencereyi ve TikFinity’yi açık tut.</p><small>Kodu paylaşma. Her yenilemede yeni bir yarış bağlantısı oluşur. Eşleştirme için PeerJS kullanılır.</small></main>
+<main><h1>Tablet bağlantısı</h1><p id="tf">TikFinity bekleniyor</p><b id="info">Bağlantı hazırlanıyor…</b><p id="event">Hediye bekleniyor</p><p id="receipt"></p><button id="check" style="padding:12px;border-radius:10px;background:#dcff42">Tablet bağlantısını test et</button><p id="qr"></p><a id="url"></a><p>Yayından önce tablet kamerasıyla kodu okut. Bu pencereyi ve TikFinity’yi açık tut.</p><small>Kodu paylaşma. Bu sekmeyi yenilemek aynı yarış bağlantısını korur. Eşleştirme için PeerJS kullanılır.</small><p><button id="recover">Eski yarışa bağlan</button> <button id="fresh">Yeni yarış</button></p></main>
 <script src="peer.min.js"></script><script src="qr.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-const token=crypto.randomUUID()
+const token=sessionStorage.getItem('raceToken')||crypto.randomUUID()
+sessionStorage.setItem('raceToken',token)
+$('fresh').onclick=()=>{
+ if(!confirm('Yeni QR kodu ve sıfır puanla başlamak istiyor musun?'))return
+ sessionStorage.removeItem('raceToken');location.reload()
+}
+$('recover').onclick=()=>{
+ const value=prompt('Eski QR kodunun altındaki oyun bağlantısını buraya yapıştır. Eski bilgisayar sekmesini kapatmış olmalısın.')
+ if(!value)return
+ let u
+ try{u=new URL(value.trim())}catch{}
+ if(!u||u.origin!==location.origin||u.pathname!==new URL('./',location.href).pathname||!/^#[a-f0-9-]{36}$/.test(u.hash))return alert('Geçerli tablet bağlantısını gir.')
+ sessionStorage.setItem('raceToken',u.hash.slice(1));location.reload()
+}
 const host=new Peer('flag-'+token,{config:{iceServers:[]}})
-let link,ws
+let link,ws,lastTick=Date.now(),lastReply=0
 function report(){
  const ok=ws?.readyState===1
  $('tf').textContent=ok?'TikFinity bağlı • Yayını TikFinity’den kontrol et':'TikFinity bekleniyor • Yerel ağ iznini kontrol et'
  if(link?.open)link.send({ok})
 }
 host.on('open',()=>{
- const u=new URL('./?v=4',location.href)
+ const u=new URL('./?v=5',location.href)
  u.hash=token
  const code=qrcode(0,'M');code.addData(u.href);code.make()
  $('qr').innerHTML=code.createImgTag(6,24)
  $('url').href=$('url').textContent=u.href
- $('info').textContent='Tablet bekleniyor'
+ $('info').textContent=link?.open?'Tablet bağlı':'Tablet bekleniyor'
 })
-host.on('error',e=>$('info').textContent='Eşleştirme hatası • '+e.type)
-host.on('disconnected',()=>{if(!host.destroyed)setTimeout(()=>host.reconnect(),3000)})
+host.on('error',e=>{
+ $('info').textContent=e.type==='unavailable-id'?'Eski QR sekmesini kapatıp bu sayfayı yenile.':'Eşleştirme hatası • '+e.type
+})
+host.on('disconnected',()=>{setTimeout(()=>{if(!host.destroyed&&host.disconnected)host.reconnect()},3000)})
 host.on('connection',c=>{
- c.on('data',m=>{if(c===link&&typeof m?.receipt==='string')$('receipt').textContent=m.receipt.slice(0,160)})
+ c.on('data',m=>{if(c===link)lastReply=Date.now();if(c===link&&typeof m?.receipt==='string')$('receipt').textContent=m.receipt.slice(0,160)})
  c.on('open',()=>{
- if(link?.open){c.close();return}
+ if(link?.open){if(Date.now()-lastReply<7500){c.close();return}link.close()}
+ lastReply=Date.now()
  link=c;$('info').textContent='Tablet bağlı';report()
  })
  c.on('close',()=>{if(link===c){link=null;$('info').textContent='Tablet bekleniyor'}})
@@ -53,5 +69,17 @@ function connect(){
  link.send({event:'gift',data:{userId:users.get(who),giftName:name,giftId:id,giftType:d.giftType??g.type??d.giftDetails?.giftType,groupId:d.groupId??d.group_id??g.groupId,repeatEnd:d.repeatEnd??g.repeatEnd,repeatCount:d.repeatCount??g.repeatCount,diamondCount:d.diamondCount??g.diamondCount??d.extendedGiftInfo?.diamond_count??d.giftDetails?.diamondCount}})
  }
 }
-connect();setInterval(report,4000)
+connect()
+setInterval(()=>{
+ const now=Date.now()
+ if(!document.hidden&&now-lastTick>20000&&(!link?.open||now-lastReply>16000)){
+   lastTick=now
+   if(navigator.onLine){location.reload();return}
+ }
+ lastTick=now
+ report()
+},4000)
+window.addEventListener('pagehide',()=>host.destroy())
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 </script></html>
+

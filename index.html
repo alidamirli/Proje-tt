@@ -185,7 +185,7 @@ if(pair){
  receive({data:JSON.stringify(m)})
  c.send({receipt:'Tablet • '+$('#log').textContent})
  }
- else {ws.readyState=m.ok?1:0;status()}
+ else {ws.readyState=m.ok?1:0;status();c.send({alive:true})}
  })
  }
  client.on('open',join)
@@ -193,6 +193,7 @@ if(pair){
  setInterval(()=>{
  if(Date.now()-last<14000)return
  ws.readyState=0;status()
+ if(client.destroyed){location.reload();return}
  if(client.disconnected)client.reconnect()
  else if(client.open)join()
  },4000)

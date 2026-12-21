@@ -25,6 +25,15 @@ console.log(await a.locator('#info').innerText(),await p.locator('#status').inne
 await a.evaluate(()=>ws.onmessage({data:JSON.stringify({event:'gift',data:{giftName:'Rose',diamondCount:1}})}))
 await p.waitForTimeout(500)
 console.log(await p.evaluate(()=>state.dist),await a.locator('#receipt').innerText())
+const assert=require('node:assert/strict')
+await a.reload()
+await a.waitForSelector('#url[href]',{timeout:15000})
+assert.equal(await a.locator('#url').getAttribute('href'),u)
+await a.waitForFunction(()=>document.querySelector('#info').textContent==='Tablet bağlı',null,{timeout:35000})
+await a.click('#check')
+await a.waitForFunction(()=>document.querySelector('#receipt').textContent.includes('çalışıyor'),null,{timeout:7000})
+assert.equal(await p.evaluate(()=>state.dist[0]),1)
+console.log('Reconnect and score OK')
 }finally{await b.close()}
 })()
 

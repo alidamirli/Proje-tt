@@ -7,7 +7,7 @@ Bayrak-Yarisi.html dosyasını Edge veya Chrome ile aç. Dosya tek başına çal
 
 ## 1 jetonluk hediyeler
 
-Azerbaycan — Rose, Türkiye — TikTok, İsrail — GG, Filistin — Tulip, Suriye — Ice Cream Cone, Almanya — Wink wink, Rusya — Heart Me.
+Azerbaycan — Rose, Türkiye — TikTok, İsrail — GG, Filistin — Tulip, Suriye — Ice Cream Cone, Ermenistan — Wink wink, Rusya — Heart Me.
 
 Birim fiyatı iletilirse oyun yalnızca 1 jetonu kabul eder. Fiyat yoksa hediye adı veya ID eşleşmesi kullanılır.
 

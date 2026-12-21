@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const b=await chromium.launch({channel:'msedge'})
 try{
 const base='https://alidamirli.github.io/Proje-tt/'
-const a=await b.newPage(),p=await b.newPage()
+const a=await b.newPage(),p=await b.newPage({viewport:{width:800,height:1280},hasTouch:true,isMobile:true})
 await a.context().grantPermissions(['local-network-access'],{origin:base});for(let x of [a,p]){
  if(!process.argv[2])await x.route(base+'**',r=>r.fulfill({path:r.request().url().slice(base.length)||'index.html'}))
  x.on('pageerror',console.error)
@@ -15,7 +15,12 @@ console.log(await a.locator('#info').innerText(),await a.locator('#tf').innerTex
 const u=await a.locator('#url').getAttribute('href')
 if(!u)throw Error('no pairing')
 await p.goto(u)
-await p.waitForTimeout(4800)
+await p.tap('#tabletFull',{timeout:6000})
+await p.waitForFunction(()=>document.fullscreenElement && $('#tabletFull').hidden && !$('aside').offsetWidth,null,{timeout:5000})
+await p.evaluate(()=>document.exitFullscreen())
+await p.waitForSelector('#tabletFull',{timeout:3000})
+await p.tap('#tabletFull')
+await p.waitForTimeout(4000)
 console.log(await a.locator('#info').innerText(),await p.locator('#status').innerText())
 await a.evaluate(()=>ws.onmessage({data:JSON.stringify({event:'gift',data:{giftName:'Rose',diamondCount:1}})}))
 await p.waitForTimeout(500)
